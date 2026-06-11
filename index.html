@@ -1188,7 +1188,7 @@ function render() {
   const c = CONTENT[lang];
   document.documentElement.lang = c.locale;
   document.getElementById('cv-header').innerHTML = renderHeader(c);
-  document.getElementById('cv-letter').innerHTML = renderLetter(c);
+  document.getElementById('cv-letter').innerHTML = renderLetter(c.letter);
   document.getElementById('cv-experience').innerHTML = renderExperience(c.experience);
   document.getElementById('cv-skills').innerHTML = renderSkills(c.skills);
   document.getElementById('cv-education').innerHTML = renderEducation(c.education);
