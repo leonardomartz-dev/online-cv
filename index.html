@@ -793,9 +793,9 @@ const CONTENT = {
       messageLbl: 'Your message',
       send: 'Send message',
       sending: 'Sending…',
-      note: 'Replies usually within two business days.',
+      note: '',
       thanksTitle: 'Message received.',
-      thanksBody: "Thank you for writing. I read everything that comes in and I'll reply within a couple of business days.",
+      thanksBody: 'Thank you for writing. I read everything that comes in.',
       another: 'Send another',
     },
     footer: 'Curriculum Vitae',
@@ -913,9 +913,9 @@ const CONTENT = {
       messageLbl: 'Tu mensaje',
       send: 'Enviar mensaje',
       sending: 'Enviando…',
-      note: 'Suelo responder en un plazo de dos días hábiles.',
+      note: '',
       thanksTitle: 'Mensaje recibido.',
-      thanksBody: 'Gracias por escribir. Leo todo lo que llega y te responderé en un par de días hábiles.',
+      thanksBody: 'Gracias por escribir. Leo todo lo que llega.',
       another: 'Enviar otro',
     },
     footer: 'Currículum Vitae',
@@ -1170,7 +1170,7 @@ function renderContact(c) {
         <button type="submit" class="cv-btn" id="cv-form-submit">
           ${esc(c.send)} <span class="cv-btn-arrow" aria-hidden="true">→</span>
         </button>
-        <span class="cv-form-note">${esc(c.note)}</span>
+        ${c.note ? `<span class="cv-form-note">${esc(c.note)}</span>` : ''}
       </div>
     </form>
   `;
