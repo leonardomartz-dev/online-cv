@@ -702,17 +702,17 @@ const CONTENT = {
       hint: 'Tap any role to read the details.',
       jobs: [
         {
-          start: 'Feb 2024', end: 'Jul 2025',
-          company: 'Coastline Equity', city: 'Los Angeles, CA',
-          role: 'Assistant Property Manager',
-          win: 'Reduced a multi-year work-order backlog and rebuilt how dispatch happens.',
+          start: 'Feb 2024', end: 'Present',
+          company: 'Wander', city: 'USA — Remote',
+          role: 'Property Manager',
+          win: 'Maintained approximately 9.2/10 guest satisfaction across 200+ verified reviews while managing operations for a 17+ property luxury vacation-rental portfolio.',
           details: [
-            'Reduced open work orders by 50% in 18 months — from 240 down to 120.',
-            'Cut average maintenance dispatch time from 14 days to 7 days by automating vendor routing.',
-            'Standardised vendor invoicing, lease renewals, and tenant communication into a single workflow.',
-            'Coordinated maintenance across the portfolio end-to-end, from intake to vendor sign-off.',
+            'Own end-to-end operations for a changing portfolio of 17+ active/bookable luxury short-term rentals, representing 2,500+ completed stays historically.',
+            'Manage owner relationships and lead luxury guest escalations and recovery, balancing owner trust, guest experience, and timely resolution.',
+            'Source and manage vendors; coordinate maintenance, housekeeping, damage and insurance claims, compliance, permits, inspections, and access/smart-home issues.',
+            'Lead property transitions and management handoffs through close coordination with Concierge, Owner Relations, Maintenance, Housekeeping, vendors, and leadership.',
           ],
-          tags: ['Property management', 'Workflow design', 'Vendor coordination', 'Tenant relations'],
+          tags: ['Luxury hospitality', 'Property operations', 'Guest recovery', 'Owner relations', 'Vendor management'],
         },
         {
           start: 'Jun 2021', end: 'Dec 2023',
@@ -797,6 +797,7 @@ const CONTENT = {
       thanksTitle: 'Message received.',
       thanksBody: 'Thank you for writing. I read everything that comes in.',
       another: 'Send another',
+      error: 'Unable to send your message right now. Please try again shortly.',
     },
     footer: 'Curriculum Vitae',
   },
@@ -822,17 +823,17 @@ const CONTENT = {
       hint: 'Toca cualquier puesto para ver los detalles.',
       jobs: [
         {
-          start: 'Feb 2024', end: 'Jul 2025',
-          company: 'Coastline Equity', city: 'Los Ángeles, CA',
-          role: 'Asistente de Administración de Propiedades',
-          win: 'Reducción del rezago de órdenes de trabajo y rediseño del proceso de despacho.',
+          start: 'Feb 2024', end: 'Presente',
+          company: 'Wander', city: 'EE. UU. — Remoto',
+          role: 'Administrador de Propiedades',
+          win: 'Mantengo aproximadamente 9.2/10 de satisfacción de huéspedes en más de 200 reseñas verificadas, mientras gestiono las operaciones de un portafolio de más de 17 propiedades vacacionales de lujo.',
           details: [
-            'Reducción del 50% en órdenes de trabajo abiertas en 18 meses — de 240 a 120.',
-            'Tiempo promedio de despacho de mantenimiento reducido de 14 a 7 días mediante automatización del enrutamiento a proveedores.',
-            'Estandarización de facturación de proveedores, renovaciones de contratos y comunicación con inquilinos en un solo flujo de trabajo.',
-            'Coordinación integral del mantenimiento del portafolio, desde la recepción de la solicitud hasta la firma del proveedor.',
+            'Gestiono de punta a punta las operaciones de un portafolio cambiante de más de 17 alquileres vacacionales de lujo activos y reservables, que representa más de 2,500 estancias históricas completadas.',
+            'Gestiono relaciones con propietarios y lidero escalaciones y recuperaciones de huéspedes de lujo, equilibrando la confianza del propietario, la experiencia del huésped y una resolución oportuna.',
+            'Busco y gestiono proveedores; coordino mantenimiento, limpieza, reclamaciones por daños y seguros, cumplimiento, permisos, inspecciones y problemas de acceso/hogar inteligente.',
+            'Lidero transiciones de propiedades y entregas de gestión en coordinación estrecha con Concierge, Relaciones con Propietarios, Mantenimiento, Limpieza, proveedores y liderazgo.',
           ],
-          tags: ['Administración de propiedades', 'Diseño de flujos', 'Coordinación de proveedores', 'Relaciones con inquilinos'],
+          tags: ['Hospitalidad de lujo', 'Operaciones de propiedades', 'Recuperación de huéspedes', 'Relaciones con propietarios', 'Gestión de proveedores'],
         },
         {
           start: 'Jun 2021', end: 'Dic 2023',
@@ -917,6 +918,7 @@ const CONTENT = {
       thanksTitle: 'Mensaje recibido.',
       thanksBody: 'Gracias por escribir. Leo todo lo que llega.',
       another: 'Enviar otro',
+      error: 'No se pudo enviar tu mensaje en este momento. Inténtalo de nuevo en unos minutos.',
     },
     footer: 'Currículum Vitae',
   },
@@ -926,8 +928,10 @@ const CONTENT = {
 let lang = 'en';
 let openJobIdx = 0;
 let formSent = false;
+let formError = '';
 const seenSections = new Set();
 let revealObserver = null;
+const FORM_ENDPOINT = 'https://formsubmit.co/ajax/leonardomartz@gmail.com';
 
 try {
   const saved = localStorage.getItem('cv-lang');
@@ -1166,11 +1170,13 @@ function renderContact(c) {
         <span class="cv-field-label">${esc(c.messageLbl)}</span>
         <textarea name="message" rows="5" required></textarea>
       </label>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <div class="cv-form-actions">
         <button type="submit" class="cv-btn" id="cv-form-submit">
           ${esc(c.send)} <span class="cv-btn-arrow" aria-hidden="true">→</span>
         </button>
         ${c.note ? `<span class="cv-form-note">${esc(c.note)}</span>` : ''}
+        ${formError ? `<span class="cv-form-note" role="alert">${esc(formError)}</span>` : ''}
       </div>
     </form>
   `;
@@ -1225,6 +1231,7 @@ document.addEventListener('click', (e) => {
   const langBtn = e.target.closest('.cv-lang-btn');
   if (langBtn && langBtn.dataset.lang) {
     lang = langBtn.dataset.lang;
+    formError = '';
     try { localStorage.setItem('cv-lang', lang); } catch (_) {}
     openJobIdx = 0;
     render();
@@ -1244,25 +1251,52 @@ document.addEventListener('click', (e) => {
   // Form reset (send another)
   if (e.target.id === 'cv-form-reset') {
     formSent = false;
+    formError = '';
     document.getElementById('cv-contact').innerHTML =
       renderContact(CONTENT[lang].contact);
     return;
   }
 });
 
-document.addEventListener('submit', (e) => {
+document.addEventListener('submit', async (e) => {
   if (e.target.id !== 'cv-form') return;
   e.preventDefault();
+  if (!e.target.reportValidity()) return;
   const btn = document.getElementById('cv-form-submit');
   const c = CONTENT[lang].contact;
   if (btn) {
     btn.disabled = true;
     btn.innerHTML = `${esc(c.sending)} <span class="cv-btn-arrow" aria-hidden="true">→</span>`;
   }
-  setTimeout(() => {
+  formError = '';
+
+  const fields = Object.fromEntries(new FormData(e.target).entries());
+  const payload = {
+    ...fields,
+    _replyto: fields.email,
+    _subject: 'New CV contact form submission',
+    _template: 'table',
+    _url: window.location.href,
+  };
+
+  try {
+    const response = await fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.success === false) throw new Error('Form submission failed');
     formSent = true;
     document.getElementById('cv-contact').innerHTML = renderContact(c);
-  }, 700);
+  } catch (_) {
+    formError = c.error;
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `${esc(c.send)} <span class="cv-btn-arrow" aria-hidden="true">→</span>`;
+    }
+    document.getElementById('cv-contact').innerHTML = renderContact(c);
+  }
 });
 
 // ── Boot ───────────────────────────────────────────────────────────────────
