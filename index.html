@@ -512,6 +512,49 @@
     grid-column: 2;
   }
 
+  /* ── BEYOND WORK ─────────────────────────────────────────────────────── */
+  .cv-interests {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--rule);
+    counter-reset: interest;
+  }
+  .cv-interest-row {
+    counter-increment: interest;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 8px 44px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cv-interest-title {
+    grid-column: 1;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin: 0;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  .cv-interest-title::before {
+    content: counter(interest, decimal-leading-zero);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .cv-interest-body {
+    grid-column: 2;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 0;
+    text-wrap: pretty;
+  }
+
   /* ── CONTACT ─────────────────────────────────────────────────────────── */
   .cv-section-contact {
     background: var(--paper-deep);
@@ -658,6 +701,8 @@
     .cv-skill-body, .cv-skill-list { grid-column: 1; }
     .cv-degree, .cv-cert { grid-template-columns: 1fr; gap: 14px; }
     .cv-cert-name, .cv-cert-school { grid-column: 1; }
+    .cv-interest-row { grid-template-columns: 1fr; gap: 8px; }
+    .cv-interest-body { grid-column: 1; }
     .cv-form { grid-template-columns: 1fr; }
     .cv-section-contact { padding: 32px 22px; }
   }
@@ -671,6 +716,7 @@
     <section class="cv-section reveal" id="cv-experience"></section>
     <section class="cv-section reveal" id="cv-skills"></section>
     <section class="cv-section reveal" id="cv-education"></section>
+    <section class="cv-section reveal" id="cv-beyond"></section>
     <section class="cv-section cv-section-contact reveal" id="cv-contact"></section>
     <footer class="cv-footer" id="cv-footer"></footer>
   </div>
@@ -782,8 +828,26 @@ const CONTENT = {
       certName: 'Bases of E-Commerce',
       certSchool: 'Escuela de Organización Industrial',
     },
-    contact: {
+    beyond: {
       label: '05',
+      title: 'Beyond Work',
+      items: [
+        {
+          title: 'American Football',
+          body: 'I played competitive American football for more than 10 years, continuing through college.',
+        },
+        {
+          title: 'Homelab & Self-Hosting',
+          body: 'I run a Linux homelab where I experiment with self-hosting, automation, AI assistants, and services I build for my own everyday use.',
+        },
+        {
+          title: 'Game Development & Worldbuilding',
+          body: 'I explore game development through personal Godot prototypes while building original stories, worlds, and game systems.',
+        },
+      ],
+    },
+    contact: {
+      label: '06',
       title: 'Get in touch',
       hint: "The quickest way to reach me is right here. Tell me a little about the role or the team, and I'll come back to you.",
       nameLbl: 'Your name',
@@ -903,8 +967,26 @@ const CONTENT = {
       certName: 'Bases del Comercio Electrónico',
       certSchool: 'Escuela de Organización Industrial',
     },
-    contact: {
+    beyond: {
       label: '05',
+      title: 'Fuera del trabajo',
+      items: [
+        {
+          title: 'Fútbol Americano',
+          body: 'Jugué fútbol americano de manera competitiva durante más de 10 años, hasta la universidad.',
+        },
+        {
+          title: 'Homelab y Self-Hosting',
+          body: 'Mantengo un homelab en Linux donde experimento con servicios propios, automatización, asistentes de IA y herramientas que construyo para mi uso diario.',
+        },
+        {
+          title: 'Desarrollo de Videojuegos y Creación de Mundos',
+          body: 'Exploro el desarrollo de videojuegos mediante prototipos personales en Godot, mientras desarrollo historias, mundos y sistemas de juego originales.',
+        },
+      ],
+    },
+    contact: {
+      label: '06',
       title: 'Ponte en contacto',
       hint: 'La forma más rápida de contactarme es justo aquí. Cuéntame un poco sobre el puesto o el equipo, y te responderé.',
       nameLbl: 'Tu nombre',
@@ -1132,6 +1214,23 @@ function renderEducation(c) {
   `;
 }
 
+function renderBeyond(c) {
+  const rows = c.items.map(it => `
+    <div class="cv-interest-row">
+      <h3 class="cv-interest-title">${esc(it.title)}</h3>
+      <p class="cv-interest-body">${esc(it.body)}</p>
+    </div>
+  `).join('');
+
+  return `
+    <div class="cv-section-head">
+      <div class="cv-section-label">${esc(c.label)}</div>
+      <h2 class="cv-h2">${esc(c.title)}</h2>
+    </div>
+    <div class="cv-interests">${rows}</div>
+  `;
+}
+
 function renderContact(c) {
   if (formSent) {
     return `
@@ -1198,6 +1297,7 @@ function render() {
   document.getElementById('cv-experience').innerHTML = renderExperience(c.experience);
   document.getElementById('cv-skills').innerHTML = renderSkills(c.skills);
   document.getElementById('cv-education').innerHTML = renderEducation(c.education);
+  document.getElementById('cv-beyond').innerHTML = renderBeyond(c.beyond);
   document.getElementById('cv-contact').innerHTML = renderContact(c.contact);
   document.getElementById('cv-footer').innerHTML = renderFooter(c);
   initReveal();
