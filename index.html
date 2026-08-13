@@ -606,6 +606,7 @@
     gap: 18px;
     margin-top: 12px;
   }
+  .cv-turnstile { grid-column: 1 / -1; min-height: 65px; }
   .cv-btn {
     display: inline-flex; align-items: center; gap: 12px;
     font-family: var(--font-serif);
@@ -862,6 +863,7 @@ const CONTENT = {
       thanksBody: 'Thank you for writing. I read everything that comes in.',
       another: 'Send another',
       error: 'Unable to send your message right now. Please try again shortly.',
+      verification: 'Please complete the verification before sending.',
     },
     footer: 'Curriculum Vitae',
   },
@@ -1001,6 +1003,7 @@ const CONTENT = {
       thanksBody: 'Gracias por escribir. Leo todo lo que llega.',
       another: 'Enviar otro',
       error: 'No se pudo enviar tu mensaje en este momento. Inténtalo de nuevo en unos minutos.',
+      verification: 'Completa la verificación antes de enviar tu mensaje.',
     },
     footer: 'Currículum Vitae',
   },
@@ -1013,7 +1016,7 @@ let formSent = false;
 let formError = '';
 const seenSections = new Set();
 let revealObserver = null;
-const FORM_ENDPOINT = 'https://formsubmit.co/ajax/leonardomartz@gmail.com';
+const TURNSTILE_SITE_KEY = '0x4AAAAAAEOxhBwkmNAeqUBs';
 
 try {
   const saved = localStorage.getItem('cv-lang');
@@ -1270,6 +1273,7 @@ function renderContact(c) {
         <textarea name="message" rows="5" required></textarea>
       </label>
       <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+      <div id="cv-turnstile" class="cv-turnstile"></div>
       <div class="cv-form-actions">
         <button type="submit" class="cv-btn" id="cv-form-submit">
           ${esc(c.send)} <span class="cv-btn-arrow" aria-hidden="true">→</span>
@@ -1300,8 +1304,21 @@ function render() {
   document.getElementById('cv-beyond').innerHTML = renderBeyond(c.beyond);
   document.getElementById('cv-contact').innerHTML = renderContact(c.contact);
   document.getElementById('cv-footer').innerHTML = renderFooter(c);
+  mountTurnstile();
   initReveal();
 }
+
+function mountTurnstile() {
+  const target = document.getElementById('cv-turnstile');
+  if (!target || !window.turnstile) return;
+  window.turnstile.render(target, {
+    sitekey: TURNSTILE_SITE_KEY,
+    action: 'cv_contact',
+    theme: 'light',
+  });
+}
+
+window.onTurnstileLoad = mountTurnstile;
 
 // ── Reveal ─────────────────────────────────────────────────────────────────
 function initReveal() {
@@ -1370,17 +1387,22 @@ document.addEventListener('submit', async (e) => {
   }
   formError = '';
 
+  const turnstileToken = window.turnstile && window.turnstile.getResponse();
+  if (!turnstileToken) {
+    formError = c.verification;
+    document.getElementById('cv-contact').innerHTML = renderContact(c);
+    mountTurnstile();
+    return;
+  }
+
   const fields = Object.fromEntries(new FormData(e.target).entries());
   const payload = {
     ...fields,
-    _replyto: fields.email,
-    _subject: 'New CV contact form submission',
-    _template: 'table',
-    _url: window.location.href,
+    'cf-turnstile-response': turnstileToken,
   };
 
   try {
-    const response = await fetch(FORM_ENDPOINT, {
+    const response = await fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(payload),
@@ -1402,5 +1424,6 @@ document.addEventListener('submit', async (e) => {
 // ── Boot ───────────────────────────────────────────────────────────────────
 render();
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
 </body>
 </html>
