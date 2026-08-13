@@ -1320,6 +1320,23 @@ function mountTurnstile() {
 
 window.onTurnstileLoad = mountTurnstile;
 
+async function postContact(payload) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (response.ok || response.status < 500 || attempt === 2) return response;
+    } catch (_) {
+      if (attempt === 2) throw _;
+    }
+    await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)));
+  }
+  throw new Error('Contact submission failed');
+}
+
 // ── Reveal ─────────────────────────────────────────────────────────────────
 function initReveal() {
   if (revealObserver) revealObserver.disconnect();
@@ -1402,11 +1419,7 @@ document.addEventListener('submit', async (e) => {
   };
 
   try {
-    const response = await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    const response = await postContact(payload);
     const result = await response.json().catch(() => ({}));
     if (!response.ok || result.success === false) throw new Error('Form submission failed');
     formSent = true;
